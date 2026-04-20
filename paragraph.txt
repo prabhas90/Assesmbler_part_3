@@ -1,0 +1,1 @@
+This is the first sentence. The quick brown fox jumps over the lazy dog. Programming in assembly is a fun challenge. We are testing the word search program. The simulator loads this text from a file. This is the sixth and final sentence.

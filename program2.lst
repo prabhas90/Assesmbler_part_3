@@ -1,0 +1,227 @@
+Address  Octal    Label    Opcode Operands        Comments
+                                            ;Program 2
+                           LOC    0               
+000000   130121            JMA    0,0,Start       
+                                            
+                           LOC    10              
+000012   000310   ParaPtr: Data   200             
+000013   001440   WordPtr: Data   800             
+000014   000001   Sentence: Data   1               
+000015   000001   WordNum: Data   1               
+000016   000001   IsMatch: Data   1               
+000017   000040   CharSpace: Data   32              
+000020   000056   CharPeriod: Data   46              
+000021   000012   CharNL:  Data   10              
+000022   000000   CharNul: Data   0               
+000023   000001   One:     Data   1               
+000024   000000   Zero:    Data   0               
+000025   000012   Ten:     Data   10              
+000026   000060   Char0:   Data   48              
+000027   000055   CharDash: Data   45              
+000030   001750   StackBase: Data   1000            
+000031   000310   ParaIndex: Data   200             
+000032   001440   TargetIndex: Data   800             
+000033   000000   CurrentPtr: Data   0               
+000034   000000   TempChar: Data   0               
+000035   000000   Current: Data   0               
+000036   000000   ReturnAddr: Data   0               
+                                            
+                           LOC    35              
+000043   000272   PEndMatchPrg: Data   EndMatchPrg     
+000044   000216   PEndOfWord: Data   EndOfWord       
+000045   000226   PEndOfSentence: Data   EndOfSentence   
+000046   000212   PNextChar: Data   NextChar        
+000047   000204   PCharMismatch: Data   CharMismatch    
+000050   000207   PCharMatch: Data   CharMatch       
+000051   000240   PCheckMatchLogic: Data   CheckMatchLogic 
+000052   000247   PPrintWM: Data   PrintWM         
+000053   000256   PPStat:  Data   PStat           
+000054   000270   PCheckRet: Data   CheckRet        
+                                            
+                           LOC    45              
+000055            PrintNum:                        
+000055   020034            STR    0,0,TempChar    
+000056   100067            JZ     0,0,PZero       
+000057   170072            JGE    0,0,PItoa       
+000060   020034            STR    0,0,TempChar    
+000061   010027            LDR    0,0,CharDash    
+000062   620001            OUT    0,0,1           
+000063   010024            LDR    0,0,Zero        
+000064   050034            SMR    0,0,TempChar    
+000065   020034            STR    0,0,TempChar    
+000066   130072            JMA    0,0,PItoa       
+000067            PZero:                          
+000067   010026            LDR    0,0,Char0       
+000070   620001            OUT    0,0,1           
+000071   150000            RFS    0               
+000072            PItoa:                          
+000072   014030            LDR    2,0,StackBase   
+000073   024035            STR    2,0,Current     
+000074            PLoop:                          
+000074   010034            LDR    0,0,TempChar    
+000075   100107            JZ     0,0,PPrint      
+000076   012025            LDR    1,0,Ten         
+000077   210400            DVD    0,1,0           
+000100   020034            STR    0,0,TempChar    
+000101   042026            AMR    1,0,Char0       
+000102   014035            LDR    2,0,Current     
+000103   022235            STR    1,0,Current,1   
+000104   044023            AMR    2,0,One         
+000105   024035            STR    2,0,Current     
+000106   130074            JMA    0,0,PLoop       
+000107            PPrint:                         
+000107   014035            LDR    2,0,Current     
+000110   054030            SMR    2,0,StackBase   
+000111   104120            JZ     2,0,PDone       
+000112   014035            LDR    2,0,Current     
+000113   054023            SMR    2,0,One         
+000114   024035            STR    2,0,Current     
+000115   010235            LDR    0,0,Current,1   
+000116   620001            OUT    0,0,1           
+000117   130107            JMA    0,0,PPrint      
+000120            PDone:                          
+000120   150000            RFS    0               
+                                            
+000121            Start:                          
+000121   012012            LDR    1,0,ParaPtr     
+000122   022033            STR    1,0,CurrentPtr  
+000123            FReadLoop:                        
+000123   610002            IN     0,0,2           
+000124   100133            JZ     0,0,FReadDone   
+000125   620001            OUT    0,0,1           
+000126   012033            LDR    1,0,CurrentPtr  
+000127   020233            STR    0,0,CurrentPtr,1 
+000130   042023            AMR    1,0,One         
+000131   022033            STR    1,0,CurrentPtr  
+000132   130123            JMA    0,0,FReadLoop   
+                                            
+000133            FReadDone:                        
+000133   010024            LDR    0,0,Zero        
+000134   020233            STR    0,0,CurrentPtr,1 
+                                            
+000135   010021            LDR    0,0,CharNL      
+000136   620001            OUT    0,0,1           
+000137   012013            LDR    1,0,WordPtr     
+000140   022033            STR    1,0,CurrentPtr  
+                                            
+000141            WReadLoop:                        
+000141   610000            IN     0,0,0           
+000142   050021            SMR    0,0,CharNL      
+000143   100152            JZ     0,0,WReadDone   
+000144   040021            AMR    0,0,CharNL      
+000145   012033            LDR    1,0,CurrentPtr  
+000146   020233            STR    0,0,CurrentPtr,1 
+000147   042023            AMR    1,0,One         
+000150   022033            STR    1,0,CurrentPtr  
+000151   130141            JMA    0,0,WReadLoop   
+                                            
+000152            WReadDone:                        
+000152   010024            LDR    0,0,Zero        
+000153   020233            STR    0,0,CurrentPtr,1 
+                                            
+000154   012023            LDR    1,0,One         
+000155   022014            STR    1,0,Sentence    
+000156   022015            STR    1,0,WordNum     
+                                            
+000157            WordLoop:                        
+000157   010023            LDR    0,0,One         
+000160   020016            STR    0,0,IsMatch     
+000161   012013            LDR    1,0,WordPtr     
+000162   022032            STR    1,0,TargetIndex 
+                                            
+000163            CharLoop:                        
+000163   010231            LDR    0,0,ParaIndex,1 
+000164   100243            JZ     0,0,PEndMatchPrg,1 
+                                            
+000165   012017            LDR    1,0,CharSpace   
+000166   052231            SMR    1,0,ParaIndex,1 
+000167   102244            JZ     1,0,PEndOfWord,1 
+                                            
+000170   012020            LDR    1,0,CharPeriod  
+000171   052231            SMR    1,0,ParaIndex,1 
+000172   102245            JZ     1,0,PEndOfSentence,1 
+                                            
+000173   012021            LDR    1,0,CharNL      
+000174   052231            SMR    1,0,ParaIndex,1 
+000175   102244            JZ     1,0,PEndOfWord,1 
+                                            
+000176   012016            LDR    1,0,IsMatch     
+000177   102246            JZ     1,0,PNextChar,1 
+                                            
+000200   012232            LDR    1,0,TargetIndex,1 
+000201   102247            JZ     1,0,PCharMismatch,1 
+                                            
+000202   052231            SMR    1,0,ParaIndex,1 
+000203   102250            JZ     1,0,PCharMatch,1 
+                                            
+000204            CharMismatch:                        
+000204   010024            LDR    0,0,Zero        
+000205   020016            STR    0,0,IsMatch     
+000206   130246            JMA    0,0,PNextChar,1 
+                                            
+000207            CharMatch:                        
+000207   012032            LDR    1,0,TargetIndex 
+000210   042023            AMR    1,0,One         
+000211   022032            STR    1,0,TargetIndex 
+                                            
+000212            NextChar:                        
+000212   012031            LDR    1,0,ParaIndex   
+000213   042023            AMR    1,0,One         
+000214   022031            STR    1,0,ParaIndex   
+000215   130163            JMA    0,0,CharLoop    
+                                            
+000216            EndOfWord:                        
+000216   146251            JSR    3,0,PCheckMatchLogic,1 
+000217   012031            LDR    1,0,ParaIndex   
+000220   042023            AMR    1,0,One         
+000221   022031            STR    1,0,ParaIndex   
+000222   012015            LDR    1,0,WordNum     
+000223   042023            AMR    1,0,One         
+000224   022015            STR    1,0,WordNum     
+000225   130157            JMA    0,0,WordLoop    
+                                            
+000226            EndOfSentence:                        
+000226   146251            JSR    3,0,PCheckMatchLogic,1 
+000227   012031            LDR    1,0,ParaIndex   
+000230   042023            AMR    1,0,One         
+000231   022031            STR    1,0,ParaIndex   
+000232   012014            LDR    1,0,Sentence    
+000233   042023            AMR    1,0,One         
+000234   022014            STR    1,0,Sentence    
+000235   012023            LDR    1,0,One         
+000236   022015            STR    1,0,WordNum     
+000237   130157            JMA    0,0,WordLoop    
+                                            
+000240            CheckMatchLogic:                        
+000240   026036            STR    3,0,ReturnAddr  
+000241   012016            LDR    1,0,IsMatch     
+000242   102254            JZ     1,0,PCheckRet,1 
+000243   012232            LDR    1,0,TargetIndex,1 
+000244   112254            JNE    1,0,PCheckRet,1 
+000245   012013            LDR    1,0,WordPtr     
+000246   022033            STR    1,0,CurrentPtr  
+000247            PrintWM:                        
+000247   010233            LDR    0,0,CurrentPtr,1 
+000250   100253            JZ     0,0,PPStat,1    
+000251   620001            OUT    0,0,1           
+000252   012033            LDR    1,0,CurrentPtr  
+000253   042023            AMR    1,0,One         
+000254   022033            STR    1,0,CurrentPtr  
+000255   130252            JMA    0,0,PPrintWM,1  
+000256            PStat:                          
+000256   010017            LDR    0,0,CharSpace   
+000257   620001            OUT    0,0,1           
+000260   010014            LDR    0,0,Sentence    
+000261   146055            JSR    3,0,PrintNum    
+000262   010027            LDR    0,0,CharDash    
+000263   620001            OUT    0,0,1           
+000264   010015            LDR    0,0,WordNum     
+000265   146055            JSR    3,0,PrintNum    
+000266   010021            LDR    0,0,CharNL      
+000267   620001            OUT    0,0,1           
+000270            CheckRet:                        
+000270   016036            LDR    3,0,ReturnAddr  
+000271   150000            RFS    0               
+                                            
+000272            EndMatchPrg:                        
+000272   000000            HLT                    

@@ -1,0 +1,166 @@
+Address  Octal    Label    Opcode Operands        Comments
+                                            ;Program 1
+                           LOC    0               
+000000   130114            JMA    0,0,Start       
+                                            
+                           LOC    1               
+000001   000310   ArrPtr:  Data   200             
+000002   000334   ArrEnd:  Data   220             
+000003   000000   Target:  Data   0               
+000004   000000   Closest: Data   0               
+000005   303240   MinDiff: Data   100000          
+000006   000454   StackBase: Data   300             
+000007   000000   Accum:   Data   0               
+000010   000000   Sign:    Data   0               
+000011   000000   TempChar: Data   0               
+000012   000000   Current: Data   0               
+000013   000000   Diff:    Data   0               
+000014   000000   StackPtr: Data   0               
+                                            
+                           LOC    15              
+000017            ReadNum:                        
+000017   030000            LDA    0,0,0           
+000020   020007            STR    0,0,Accum       
+000021   020010            STR    0,0,Sign        
+000022            RLoop:                          
+000022   614000            IN     2,0             
+000023   024011            STR    2,0,TempChar    
+000024   074055            SIR    2,45            ;Check for '-'
+000025   104045            JZ     2,0,RIsDash     
+000026   014011            LDR    2,0,TempChar    
+000027   074060            SIR    2,48            ;Check if >= '0'
+000030   174032            JGE    2,0,RCheck9     
+000031   130050            JMA    0,0,RCheckSign  
+000032            RCheck9:                        
+000032   074012            SIR    2,10            ;Check if <= '9'
+000033   174050            JGE    2,0,RCheckSign  
+000034            RIsDigit:                        
+000034   014011            LDR    2,0,TempChar    
+000035   074060            SIR    2,48            
+000036   024011            STR    2,0,TempChar    
+000037   010007            LDR    0,0,Accum       
+000040   034012            LDA    2,0,10          
+000041   201000            MLT    0,2,0           
+000042   042011            AMR    1,0,TempChar    
+000043   022007            STR    1,0,Accum       
+000044   130022            JMA    0,0,RLoop       
+000045            RIsDash:                        
+000045   030001            LDA    0,0,1           
+000046   020010            STR    0,0,Sign        
+000047   130022            JMA    0,0,RLoop       
+000050            RCheckSign:                        
+000050   010010            LDR    0,0,Sign        
+000051   100055            JZ     0,0,RDone       
+000052   030000            LDA    0,0,0           
+000053   050007            SMR    0,0,Accum       
+000054   020007            STR    0,0,Accum       
+000055            RDone:                          
+000055   012007            LDR    1,0,Accum       
+000056   150000            RFS    0               
+                                            
+000057            PrintNum:                        
+000057   020011            STR    0,0,TempChar    
+000060   170066            JGE    0,0,PItoa       
+000061   030055            LDA    0,0,45          ;Print '-'
+000062   620400            OUT    0,1             
+000063   030000            LDA    0,0,0           
+000064   050011            SMR    0,0,TempChar    
+000065   020011            STR    0,0,TempChar    
+000066            PItoa:                          
+000066   014006            LDR    2,0,StackBase   
+000067   024014            STR    2,0,StackPtr    
+000070            PLoop:                          
+000070   034012            LDA    2,0,10          
+000071   211000            DVD    0,2,0           
+000072   020011            STR    0,0,TempChar    
+000073   062060            AIR    1,48            
+000074   014014            LDR    2,0,StackPtr    
+000075   022214            STR    1,0,StackPtr,1  
+000076   064001            AIR    2,1             
+000077   024014            STR    2,0,StackPtr    
+000100   010011            LDR    0,0,TempChar    
+000101   110070            JNE    0,0,PLoop       
+000102            PPrint:                         
+000102   014014            LDR    2,0,StackPtr    
+000103   054006            SMR    2,0,StackBase   
+000104   104113            JZ     2,0,PDone       
+000105   014014            LDR    2,0,StackPtr    
+000106   074001            SIR    2,1             
+000107   024014            STR    2,0,StackPtr    
+000110   010214            LDR    0,0,StackPtr,1  
+000111   620400            OUT    0,1             
+000112   130102            JMA    0,0,PPrint      
+000113            PDone:                          
+000113   150000            RFS    0               
+                                            
+000114            Start:                          
+000114   012001            LDR    1,0,ArrPtr      
+000115   022012            STR    1,0,Current     
+000116            ReadArrLoop:                        
+000116   146017            JSR    3,0,ReadNum     
+000117   010012            LDR    0,0,Current     
+000120   022212            STR    1,0,Current,1   
+000121   060001            AIR    0,1             
+000122   020012            STR    0,0,Current     
+000123   050002            SMR    0,0,ArrEnd      
+000124   110116            JNE    0,0,ReadArrLoop 
+                                            
+000125   012001            LDR    1,0,ArrPtr      
+000126   022012            STR    1,0,Current     
+000127   030012            LDA    0,0,10          
+000130   620400            OUT    0,1             
+                                            
+000131            PrintArrLoop:                        
+000131   010212            LDR    0,0,Current,1   
+000132   146057            JSR    3,0,PrintNum    
+000133   030040            LDA    0,0,32          
+000134   620400            OUT    0,1             
+000135   010012            LDR    0,0,Current     
+000136   060001            AIR    0,1             
+000137   020012            STR    0,0,Current     
+000140   050002            SMR    0,0,ArrEnd      
+000141   110131            JNE    0,0,PrintArrLoop 
+                                            
+000142   030012            LDA    0,0,10          
+000143   620400            OUT    0,1             
+                                            
+000144   146017            JSR    3,0,ReadNum     
+000145   022003            STR    1,0,Target      
+                                            
+000146   012001            LDR    1,0,ArrPtr      
+000147   022012            STR    1,0,Current     
+                                            
+000150            SearchLoop:                        
+000150   010212            LDR    0,0,Current,1   
+000151   050003            SMR    0,0,Target      
+000152   170156            JGE    0,0,IsPositive  
+000153   020013            STR    0,0,Diff        
+000154   030000            LDA    0,0,0           
+000155   050013            SMR    0,0,Diff        
+000156            IsPositive:                        
+000156   020013            STR    0,0,Diff        
+000157   012005            LDR    1,0,MinDiff     
+000160   052013            SMR    1,0,Diff        
+000161   172163            JGE    1,0,UpdateMin   
+000162   130167            JMA    0,0,NextIter    
+                                            
+000163            UpdateMin:                        
+000163   010013            LDR    0,0,Diff        
+000164   020005            STR    0,0,MinDiff     
+000165   014212            LDR    2,0,Current,1   
+000166   024004            STR    2,0,Closest     
+                                            
+000167            NextIter:                        
+000167   010012            LDR    0,0,Current     
+000170   060001            AIR    0,1             ;Increment Array Pointer
+000171   020012            STR    0,0,Current     
+000172   050002            SMR    0,0,ArrEnd      
+000173   110150            JNE    0,0,SearchLoop  
+                                            
+000174   010003            LDR    0,0,Target      
+000175   146057            JSR    3,0,PrintNum    
+000176   010004            LDR    0,0,Closest     
+000177   146057            JSR    3,0,PrintNum    
+000200   030012            LDA    0,0,10          ;Print NL
+000201   620400            OUT    0,1             
+000202   000000            HLT                    
